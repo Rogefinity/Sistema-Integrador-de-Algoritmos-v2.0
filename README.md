@@ -11,8 +11,9 @@ Integrantes:
 * Rogelio Sotomayor Carrasco - 195721
 * Carlos Jesús Graniel González - 200871
 * Carlos Andrés Hernández Díaz - 200711
+* Nicolás Trujillo Beristain - 200408
 
-* **Colaborador Evaluador:** `p.daniel.vazquez@gmail.com`
+* **Profesor** `p.daniel.vazquez@gmail.com`
 
 ## 🏗️ Arquitectura y Tecnologías Utilizadas
 
