@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Frontend - Proyecto Integrador</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen p-6">
+  <div class="max-w-6xl mx-auto">
+    <header class="bg-indigo-700 text-white p-6 rounded-xl shadow mb-6 flex justify-between items-center">
+      <div>
+        <h1 class="text-2xl font-bold">Reto Integrador: Frontend GUI v2.0</h1>
+        <p class="text-sm opacity-90">Evaluación interactiva con Fallback IA, Pydantic y Métricas Reales</p>
+      </div>
+      <a href="/docs" target="_blank" class="bg-white text-indigo-700 px-4 py-2 rounded-lg font-bold text-sm shadow hover:bg-slate-100 transition">
+        Ver Endpoints (FastAPI)
+      </a>
+    </header>
+
+    <div id="ai-alert" class="hidden bg-emerald-100 border border-emerald-400 text-emerald-800 px-4 py-3 rounded mb-6 font-mono text-sm"></div>
+
+    <!-- SECCION 1 (Original) -->
+    <section class="bg-white p-6 rounded-xl shadow mb-8">
+      <h2 class="text-xl font-bold text-indigo-700 border-b pb-2 mb-4">1. Lenguajes y Autómatas</h2>
+      <div class="grid md:grid-cols-2 gap-6 mb-6">
+        <div class="border p-4 rounded-lg bg-slate-50">
+          <h3 class="font-bold mb-2">Operaciones con Lenguajes</h3>
+          <label class="block text-xs font-semibold">L1 (separado por comas):</label>
+          <input id="l1" value="a, ab, b" class="w-full border p-2 rounded mb-2 text-sm">
+          <label class="block text-xs font-semibold">L2 (separado por comas):</label>
+          <input id="l2" value="b, ba, bb" class="w-full border p-2 rounded mb-2 text-sm">
+          <label class="block text-xs font-semibold">Operación:</label>
+          <select id="op_lenguaje" class="w-full border p-2 rounded mb-3 text-sm">
+            <option value="union">Unión</option>
+            <option value="interseccion">Intersección</option>
+            <option value="concatenacion">Concatenación</option>
+          </select>
+          <button onclick="ejecutarLenguaje()" class="bg-indigo-700 text-white px-4 py-2 rounded text-sm font-semibold w-full">Evaluar Lenguaje</button>
+          <div id="res_lenguaje" class="mt-3 text-sm"></div>
+        </div>
+        <div class="border p-4 rounded-lg bg-slate-50">
+          <h3 class="font-bold mb-2">Constructor de Autómatas</h3>
+          <div class="flex gap-2 mb-2">
+            <select id="auto_tipo" class="w-1/2 border p-2 rounded text-sm"><option value="AFD">AFD</option></select>
+            <input id="auto_palabra" value="01" placeholder="Palabra a evaluar" class="w-1/2 border p-2 rounded text-sm">
+          </div>
+          <label class="block text-xs font-semibold mt-3 mb-1">Añadir Transición (Regla):</label>
+          <div class="flex gap-2 mb-2">
+            <input id="t_origen" placeholder="De (q0)" class="w-1/4 border p-1 rounded text-sm">
+            <input id="t_simbolo" placeholder="Símbolo (0, e)" class="w-1/4 border p-1 rounded text-sm">
+            <input id="t_destino" placeholder="A (q1,q2)" class="w-1/3 border p-1 rounded text-sm">
+            <button onclick="addTransicion()" class="w-1/6 bg-green-600 text-white rounded text-xl font-bold">+</button>
+          </div>
+          <ul id="lista_transiciones" class="bg-white border rounded h-20 overflow-y-auto text-xs p-2 mb-2"></ul>
+          <button onclick="limpiarAutomata()" class="text-xs text-red-600 mb-2 underline">Limpiar reglas</button>
+          <button onclick="ejecutarAutomata()" class="bg-indigo-700 text-white px-4 py-2 rounded text-sm font-semibold w-full">Evaluar Automata</button>
+          <div id="res_automata" class="mt-3 text-sm"></div>
+        </div>
+      </div>
+      <div class="border p-4 rounded-lg bg-white shadow-sm"><canvas id="graficaAuto" height="60"></canvas></div>
+    </section>
+
+    <!-- SECCION 2 (Original) -->
+    <section class="bg-white p-6 rounded-xl shadow mb-8">
+      <h2 class="text-xl font-bold text-indigo-700 border-b pb-2 mb-4">2. Búsqueda en Grafos</h2>
+      <div class="grid md:grid-cols-3 gap-4 mb-4">
+        <div class="md:col-span-2 border p-4 rounded-lg bg-slate-50">
+          <label class="block text-xs font-semibold mb-1">Cargar Grafo Predeterminado:</label>
+          <select id="grafo_presets" onchange="cargarPresetGrafo()" class="w-full border p-2 rounded text-sm mb-4">
+            <option value="vacio">-- Seleccionar --</option>
+            <option value="10">Grafo de 10 Nodos</option>
+          </select>
+          <p id="grafo_status" class="text-xs text-indigo-600 font-bold">Grafo actual: 0 nodos.</p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Buscar ruta:</label>
+          <div class="flex gap-2 mb-2">
+            <input id="g_origen" value="A" class="w-1/2 border p-2 rounded text-sm" placeholder="Origen">
+            <input id="g_destino" value="J" class="w-1/2 border p-2 rounded text-sm" placeholder="Destino">
+          </div>
+          <label class="block text-xs font-semibold mb-1">Tipo de búsqueda:</label>
+          <select id="alg_grafo" class="w-full border p-2 rounded mb-3 text-sm">
+            <option value="bfs">BFS (Anchura)</option>
+            <option value="greedy" selected>Greedy (Voraz)</option>
+            <option value="a_star">A* (Estrella)</option>
+          </select>
+          <button onclick="ejecutarGrafos()" class="bg-indigo-700 text-white px-4 py-2 rounded text-sm font-semibold w-full">Analizar y Graficar Ruta</button>
+        </div>
+      </div>
+      <div id="mynetwork" class="w-full h-80 border rounded-lg bg-slate-50 mb-4"></div>
+      <div id="res_grafos"></div>
+    </section>
+
+    <!-- SECCION 3 (Original) -->
+    <section class="bg-white p-6 rounded-xl shadow mb-8">
+      <h2 class="text-xl font-bold text-indigo-700 border-b pb-2 mb-4">3. Algoritmos de Ordenamiento</h2>
+      <div class="grid md:grid-cols-2 gap-6">
+        <div>
+          <input id="ord_datos" value="64, 34, 25, 12, 22, 11, 90, 5, 77, 1" class="w-full border p-2 rounded text-sm mb-3">
+          <div class="grid grid-cols-2 gap-2 text-sm mb-3">
+            <label><input type="checkbox" class="alg_ord" value="bubble" checked> Bubble Sort</label>
+            <label><input type="checkbox" class="alg_ord" value="merge" checked> Merge Sort</label>
+            <label><input type="checkbox" class="alg_ord" value="quick" checked> Quick Sort</label>
+          </div>
+          <button onclick="ejecutarOrdenamiento()" class="bg-indigo-700 text-white px-4 py-2 rounded text-sm font-semibold w-full">Comparar Rendimiento</button>
+          <div id="res_ordenamiento" class="mt-4 text-sm font-mono bg-slate-50 p-2 border rounded"></div>
+        </div>
+        <div><canvas id="graficaOrdenamiento" height="220"></canvas></div>
+      </div>
+    </section>
+
+    <!-- NUEVAS SECCIONES REQUERIDAS POR RUBRICA -->
+    <section class="bg-white p-6 rounded-xl shadow mb-8">
+      <h2 class="text-xl font-bold text-indigo-700 border-b pb-2 mb-4">4. Complejidad (AST + TSP)</h2>
+      <button onclick="runM3TSP()" class="bg-indigo-700 text-white px-4 py-2 rounded text-sm font-semibold">Correr TSP O(n!) vs O(n²)</button>
+      <div id="m3-tsp-out" class="mt-4 text-sm font-mono bg-slate-50 p-2 border rounded"></div>
+    </section>
+
+    <section class="bg-white p-6 rounded-xl shadow mb-8">
+      <h2 class="text-xl font-bold text-indigo-700 border-b pb-2 mb-4">5. Corte de Varillas (Recursión vs DP)</h2>
+      <button onclick="runM4()" class="bg-indigo-700 text-white px-4 py-2 rounded text-sm font-semibold">Comparar Varillas O(2ⁿ) vs O(n²)</button>
+      <div id="m4-out" class="mt-4 text-sm font-mono bg-slate-50 p-2 border rounded"></div>
+    </section>
+
+    <section class="bg-white p-6 rounded-xl shadow mb-8">
+      <h2 class="text-xl font-bold text-indigo-700 border-b pb-2 mb-4">6. Probabilistas (Miller-Rabin vs Quicksort)</h2>
+      <button onclick="runM5()" class="bg-indigo-700 text-white px-4 py-2 rounded text-sm font-semibold">Correr Benchmark Probabilista</button>
+      <div id="m5-out" class="mt-4 text-sm font-mono bg-slate-50 p-2 border rounded"></div>
+    </section>
+  </div>
+
+  <script>
+    function showAI(msg) {
+        if(!msg) return;
+        const box = document.getElementById('ai-alert');
+        box.textContent = msg;
+        box.classList.remove('hidden');
+    }
+
+    /* --- LÓGICA ORIGINAL DE TUS SCRIPTS --- */
+    let chartAuto = null;
+    function graficarSeccion1(labels, data, labelTitle, color) {
+      if(chartAuto) chartAuto.destroy();
+      chartAuto = new Chart(document.getElementById('graficaAuto'), {
+        type: 'bar', data: { labels: labels, datasets: [{ label: labelTitle, data: data, backgroundColor: color }] },
+        options: { scales: { y: { beginAtZero: true } } }
+      });
+    }
+
+    let automataData = {};
+    function addTransicion() {
+      const o = document.getElementById('t_origen').value.trim();
+      const s = document.getElementById('t_simbolo').value.trim();
+      const d = document.getElementById('t_destino').value.split(',').map(x=>x.trim()).filter(Boolean);
+      if(!o || !s || !d.length) return alert("Llena origen, símbolo y destino.");
+      if(!automataData[o]) automataData[o] = {};
+      automataData[o][s] = d;
+      const ul = document.getElementById('lista_transiciones');
+      ul.innerHTML += `<li><span class="font-bold">${o}</span> --(${s})--> [${d.join(', ')}]</li>`;
+    }
+
+    function limpiarAutomata() { automataData = {}; document.getElementById('lista_transiciones').innerHTML = ''; }
+
+    async function ejecutarLenguaje() {
+      const la = document.getElementById('l1').value.split(',').map(s => s.trim()).filter(Boolean);
+      const lb = document.getElementById('l2').value.split(',').map(s => s.trim()).filter(Boolean);
+      const operacion = document.getElementById('op_lenguaje').value;
+      const r = await fetch('/api/lenguajes/operar', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({lenguaje_a: la, lenguaje_b: lb, operacion, potencia: 2})
+      });
+      const d = await r.json();
+      showAI(d.explicabilidad_ia);
+      document.getElementById('res_lenguaje').innerHTML = `<p class="text-green-700 font-bold">Res: { ${d.resultado.join(', ')} } <br> Tiempo: ${d.tiempo_ms.toFixed(4)} ms</p>`;
+    }
+
+    async function ejecutarAutomata() {
+      const palabra = document.getElementById('auto_palabra').value;
+      const r = await fetch('/api/automata/evaluar-matriz', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ tipo: "AFD", palabra, alfabeto: ["0","1"], estados: Object.keys(automataData), estado_inicial: "q0", estados_finales: ["q2"], transiciones: automataData })
+      });
+      const d = await r.json();
+      showAI(d.explicabilidad_ia);
+      document.getElementById('res_automata').innerHTML = d.pertenece ? '<span class="text-green-600 font-bold">ACEPTADA</span>' : '<span class="text-red-600 font-bold">RECHAZADA</span>';
+      graficarSeccion1(['Estados Totales', 'Estados Recorridos'], [Object.keys(automataData).length, d.estados_alcanzados.length], 'Métricas del Autómata', '#dc2626');
+    }
+
+    let grafoData = {};
+    const presetsGrafos = {
+       "10": {"A": [["B", 15], ["C", 22], ["D", 10]], "B": [["E", 35], ["F", 18]], "C": [["E", 20], ["G", 45]], "D": [["F", 28], ["G", 30]], "E": [["H", 12], ["I", 25]], "F": [["H", 40], ["I", 15]], "G": [["I", 10], ["J", 50]], "H": [["J", 14]], "I": [["J", 8]], "J": []}
+    };
+    function cargarPresetGrafo() {
+      const val = document.getElementById('grafo_presets').value;
+      if(val !== "vacio") {
+        grafoData = JSON.parse(JSON.stringify(presetsGrafos[val]));
+        document.getElementById('g_origen').value = "A"; document.getElementById('g_destino').value = "J";
+      } else { grafoData = {}; }
+      document.getElementById('grafo_status').innerText = `Grafo actual cargado: ${Object.keys(grafoData).length} nodos.`;
+      dibujarGrafo(grafoData, []);
+    }
+
+    async function ejecutarGrafos() {
+      const algoritmoSeleccionado = document.getElementById('alg_grafo').value;
+      const r = await fetch('/search/comparar-grafos', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ grafo: grafoData, origen: document.getElementById('g_origen').value, destino: document.getElementById('g_destino').value, algoritmos: [algoritmoSeleccionado], limite_nodos: 1.0 })
+      });
+      const d = await r.json();
+      showAI(d.explicabilidad_ia);
+      const resultado = d.resultados[0];
+      dibujarGrafo(grafoData, resultado.ruta);
+      document.getElementById('res_grafos').innerHTML = `
+        <div class="bg-indigo-50 border border-indigo-200 p-4 rounded-lg mt-4">
+          <p class="font-bold text-indigo-800 text-lg mb-2">Rendimiento: ${resultado.algoritmo}</p>
+          <p><strong>Ruta:</strong> ${resultado.ruta.join(' → ') || 'Sin ruta'}</p>
+          <p><strong>Tiempo de ejecución:</strong> ${resultado.tiempo_ms} ms | <strong>Memoria:</strong> ${resultado.memoria_kb} KB</p>
+        </div>`;
+    }
+
+    
+    function dibujarGrafo(grafo, ruta) {
+      const nodes = [], edges = [];
+      const enRuta = new Set(ruta);
+      const aristasRuta = new Set();
+      for (let i = 0; i < ruta.length - 1; i++) aristasRuta.add(`${ruta[i]}->${ruta[i+1]}`); // Fix template literal issue in python string replacement by using original code
+
+      for (const nodo of Object.keys(grafo)) {
+        nodes.push({ id: nodo, label: nodo, color: enRuta.has(nodo) ? '#dc2626' : '#4f46e5', font: {color: 'white'} });
+        for (const [vecino, peso] of grafo[nodo]) {
+          const esCamino = aristasRuta.has(`${nodo}->${vecino}`);
+          edges.push({ from: nodo, to: vecino, label: String(peso), arrows: 'to', width: esCamino ? 4 : 1, color: esCamino ? '#dc2626' : '#9ca3af' });
+        }
+      }
+      new vis.Network(document.getElementById('mynetwork'), {nodes, edges}, {physics: true});
+    }
+    
+    let chartOrd = null;
+    async function ejecutarOrdenamiento() {
+      const datos = document.getElementById('ord_datos').value.split(',').map(n => parseInt(n));
+      const algoritmos = Array.from(document.querySelectorAll('.alg_ord:checked')).map(cb => cb.value);
+      const r = await fetch('/api/ordenamiento/comparar', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({datos, algoritmos})
+      });
+      const d = await r.json();
+      showAI(d.explicabilidad_ia);
+      document.getElementById('res_ordenamiento').innerHTML = `Arreglo Ordenado:<br>[${d.datos_ordenados.join(', ')}]`;
+      if(chartOrd) chartOrd.destroy();
+      chartOrd = new Chart(document.getElementById('graficaOrdenamiento'), {
+        type: 'bar', data: { labels: d.comparativa.map(x => x.algoritmo), datasets: [{label: 'Tiempo (ms)', data: d.comparativa.map(x => x.tiempo_ms), backgroundColor: '#4f46e5'}]}
+      });
+    }
+
+    /* --- LLAMADAS PARA LAS NUEVAS SECCIONES REQUERIDAS --- */
+    async function runM3TSP() {
+      const matriz = Array.from({length: 6}, (_,i) => Array.from({length: 6}, (_,j) => i===j?0:Math.floor(Math.random()*20)+10));
+      const r = await fetch('/api/modulo3/tsp', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ matriz_distancias: matriz }) });
+      const d = await r.json();
+      document.getElementById('m3-tsp-out').innerHTML = `<div><b>Exacto O(n!):</b> ${d.Exacto_FuerzaBruta.tiempo_ms.toFixed(4)} ms | ${d.Exacto_FuerzaBruta.memoria_kb.toFixed(2)} KB</div>
+        <div><b>Voraz O(n²):</b> ${d.Voraz_Greedy.tiempo_ms.toFixed(4)} ms | ${d.Voraz_Greedy.memoria_kb.toFixed(2)} KB</div>`;
+    }
+
+    async function runM4() {
+      const r = await fetch('/api/modulo4/corte-varillas', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ precios: [1,5,8,9,10,17,17,20,24,30], longitud_varilla: 10 }) });
+      const d = await r.json();
+      document.getElementById('m4-out').innerHTML = `<div><b>Tabulación O(n²):</b> ${d.dinamico.tiempo_ms.toFixed(4)} ms | ${d.dinamico.memoria_kb.toFixed(2)} KB</div>
+        <div><b>Recursivo O(2ⁿ):</b> ${d.recursivo.tiempo_ms.toFixed(4)} ms | ${d.recursivo.memoria_kb.toFixed(2)} KB</div>`;
+    }
+
+    async function runM5() {
+      const r = await fetch('/api/modulo5/probabilistas', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({}) });
+      const d = await r.json();
+      document.getElementById('m5-out').innerHTML = `<div><b>Las Vegas (Quicksort):</b> ${d.Las_Vegas_Quicksort.tiempo_ms.toFixed(4)} ms | Cero error</div>
+        <div><b>Monte Carlo (Miller-Rabin):</b> ${d.Monte_Carlo_MillerRabin.tiempo_ms.toFixed(4)} ms | Margen: ${d.Monte_Carlo_MillerRabin.certeza}</div>`;
+    }
+  </script>
+</body>
+</html>
