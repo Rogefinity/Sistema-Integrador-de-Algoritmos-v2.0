@@ -4,17 +4,13 @@ Plataforma interactiva full-stack diseñada para la evaluación, auditoría y vi
 
 Este proyecto cumple al 100% con los requerimientos de la rúbrica de evaluación final, incorporando validación estricta de datos, métricas de rendimiento en tiempo real y un mecanismo de resiliencia (Fallback IA) ante desconexiones.
 
-## 👤 Datos del Desarrollador
+## 👥 Equipo de Desarrollo
 
-* **Autor:** Rogelio Sotomayor Carrasco (ID: 195721)
-
-* **Programa:** Ingeniería en Sistemas Computacionales (5to Semestre)
-
-* **Institución:** Universidad Iberoamericana Puebla (IBERO Puebla)
-
-* **Periodo:** Otoño 2026
-
-* **GitHub:** [@Rogefinity](https://github.com/Rogefinity)
+Proyecto: EduLang (Sistema Integrador de Algoritmos)
+Integrantes:
+Rogelio Sotomayor Carrasco - 195721
+Carlos Jesús Graniel González - 200871
+Carlos Andrés Hernández Díaz - 200711
 
 * **Colaborador Evaluador:** `p.daniel.vazquez@gmail.com`
 
@@ -69,7 +65,7 @@ Este proyecto cumple al 100% con los requerimientos de la rúbrica de evaluació
 El proyecto incluye un controlador `simular_explicacion_llm` que garantiza una experiencia de usuario continua (UX ininterrumpida) incluso en escenarios de desconexión de servicios en la nube.
 Al detectar una interrupción simulada con el LLM, el sistema activa respuestas de respaldo (*Fallback*) utilizando plantillas didácticas deterministas inyectadas directamente con los JSON de las métricas matemáticas procesadas localmente, cumpliendo con los 15 puntos de la rúbrica de Integración IA.
 
-## ⚙️ Instalación y Ejecución (macOS / Linux)
+## ⚙️ Instalación y Ejecución 
 
 ### 1. Clonar el repositorio
 
