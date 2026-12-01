@@ -2,7 +2,7 @@
 
 Plataforma interactiva full-stack diseñada para la evaluación, auditoría y visualización de algoritmos de teoría de la computación, grafos, complejidad y programación dinámica.
 
-Este proyecto cumple al 100% con los requerimientos de la rúbrica de evaluación final, incorporando validación estricta de datos, métricas de rendimiento en tiempo real y un mecanismo de resiliencia (Fallback IA) ante desconexiones.
+Este proyecto incorpora la validación estricta de datos, métricas de rendimiento en tiempo real y un mecanismo de resiliencia (Fallback IA) ante desconexiones.
 
 ## 👥 Equipo de Desarrollo
 
