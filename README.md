@@ -8,9 +8,9 @@ Este proyecto cumple al 100% con los requerimientos de la rúbrica de evaluació
 
 Proyecto: EduLang (Sistema Integrador de Algoritmos)
 Integrantes:
-Rogelio Sotomayor Carrasco - 195721
-Carlos Jesús Graniel González - 200871
-Carlos Andrés Hernández Díaz - 200711
+* Rogelio Sotomayor Carrasco - 195721
+* Carlos Jesús Graniel González - 200871
+* Carlos Andrés Hernández Díaz - 200711
 
 * **Colaborador Evaluador:** `p.daniel.vazquez@gmail.com`
 
